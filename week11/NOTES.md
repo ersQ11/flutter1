@@ -1,0 +1,128 @@
+# Practice 11 · A Real Server
+
+Проверено через curl на JSONPlaceholder. Все ответы ниже пришли с
+`Content-Type: application/json; charset=utf-8`.
+
+| Запрос | Статус | Тело ответа |
+|---|---:|---|
+| GET /users | 200 | Массив из 10 объектов |
+| GET /users/1 | 200 | Один объект, id = 1 |
+| GET /users?id=3 | 200 | Массив из одного объекта, id = 3 |
+| GET /users/999 | 404 | `{}` |
+| POST /users | 201 | Переданные name, username, email и добавленный id = 11 |
+
+JSONPlaceholder имитирует POST. Приложение сохраняет полученную модель в памяти
+до следующего запуска и добавляет её в начало списка. При обновлении списка
+локальные записи сохраняются.
+
+## User
+
+| Поле | JSON | Dart | Nullable |
+|---|---|---|---|
+| id | number | int | Нет |
+| name | string | String | Нет |
+| username | string | String | Нет |
+| email | string | String | Нет |
+| phone | string | String | Нет |
+| website | string | String? | Да, по контракту задания |
+| address | object | Address | Нет |
+| company | object | Record | Нет |
+
+## Address
+
+| Поле | JSON | Dart | Nullable |
+|---|---|---|---|
+| street | string | String | Нет |
+| suite | string | String | Нет |
+| city | string | String | Нет |
+| zipcode | string | String | Нет |
+| geo | object | Geo | Нет |
+
+## Geo внутри Address
+
+| Поле | JSON | Dart | Nullable |
+|---|---|---|---|
+| lat | string | double | Нет |
+| lng | string | double | Нет |
+
+## Company
+
+| Поле | JSON | Dart | Nullable |
+|---|---|---|---|
+| name | string | String | Нет |
+| catchPhrase | string | String | Нет |
+| bs | string | В record по заданию не входит | — |
+
+## Проверки на устройстве
+
+Автоматический тест с имитацией зависшего запроса проверяет, что по истечении
+10 секунд клиент отменяет запрос и возвращает `NoConnectionException`.
+Отдельный тест интерфейса проверяет Offline → Retry и один POST при повторном
+нажатии Save. Ниже предусмотрены замеры на физической сети.
+
+| Сценарий | Время до Offline |
+|---|---|
+| Авиарежим с выключенным Wi-Fi | Не измерено на устройстве |
+| Wi-Fi, где запрос остаётся без ответа | Не измерено на устройстве |
+
+На телефоне или эмуляторе открой Flutter DevTools → Network. В обоих сценариях
+потяни список вниз и засеки время от начала запроса до состояния Offline.
+Сохрани запрос без HTTP-статуса при таймауте как `screenshot_timeout.png`.
+Восстанови сеть, нажми Retry и сохрани ответ GET со статусом 200 и открытым
+телом как `screenshot_200.png`.
+
+# Practice 12 · Survive a Restart
+
+## Level 1 · Package review
+
+- **shared_preferences 2.5.6** — verified publisher flutter.dev, October 2026, Android/iOS/Linux/macOS/web/Windows, 160 pub points, open Flutter issues tagged `p: shared_preferences` alongside recent commits in flutter/packages, Flutter plus federated preference implementations, BSD-3-Clause. [Package and example](https://pub.dev/packages/shared_preferences)
+- **flutter_secure_storage 11.2.0** — verified publisher steenbakker.dev, September 2026, Android/iOS/Linux/macOS/web/Windows, 160 pub points, 12 open issues at the time of review and recent release commits, Flutter, meta and secure-storage platform packages, BSD-3-Clause. [Package and example](https://pub.dev/packages/flutter_secure_storage) · [Issues](https://github.com/juliansteenbakker/flutter_secure_storage/issues)
+- **path_provider 2.1.6** — verified publisher flutter.dev, June 2026, Android/iOS/Linux/macOS/Windows, 160 pub points, open Flutter issues tagged `p: path_provider` alongside recent commits in flutter/packages, Flutter plus federated filesystem implementations, BSD-3-Clause. [Package and example](https://pub.dev/packages/path_provider)
+- **image_picker 1.2.4** — verified publisher flutter.dev, October 2026, Android/iOS/Linux/macOS/web/Windows, 160 pub points, open Flutter issues tagged `p: image_picker` alongside recent commits in flutter/packages, Flutter plus federated picker implementations, Apache-2.0 and BSD-3-Clause. [Package and example](https://pub.dev/packages/image_picker)
+- **permission_handler 13.0.2** — verified publisher baseflow.com, September 2026, Android/iOS/web/Windows, 160 pub points, roughly 130 open issues at the time of review with recent Android and Apple implementation releases, Flutter, meta and federated permission implementations, MIT. [Package and example](https://pub.dev/packages/permission_handler) · [Issues](https://github.com/Baseflow/flutter-permission-handler/issues)
+- **url_launcher 6.3.3** — verified publisher flutter.dev, October 2026, Android/iOS/Linux/macOS/web/Windows, 160 pub points, open Flutter issues tagged `p: url_launcher` alongside recent commits in flutter/packages, Flutter plus federated launch implementations, BSD-3-Clause. [Package and example](https://pub.dev/packages/url_launcher)
+
+The [Flutter packages commit log](https://github.com/flutter/packages/commits/main/)
+shows activity across the monorepo. Package-specific issues live in the
+[Flutter issue tracker](https://github.com/flutter/flutter/issues).
+
+`^1.2.0` means `>=1.2.0 <2.0.0`. It admits stable versions such as 1.2.0,
+1.2.1 and 1.6.0. It refuses 1.1.9 and 2.0.0. The Practice 11 constraint
+`http: ^1.6.0` is used here, and `pubspec.lock` resolves it to **1.6.0**.
+The lockfile records exact direct and transitive versions and their checksums,
+so classmates and CI can build the app with the same dependencies.
+
+Pub selected `cross_file 0.3.5+5` even though 0.4.0 was present.
+`image_picker_platform_interface` and `file_selector_platform_interface`
+both constrain it to 0.3.x. Upgrading it requires upstream compatibility.
+
+## Levels 2–4 · Preferences, session and offline users
+
+- The first Flutter frame uses the stored dark mode and city filter, read in
+  `main()` before `runApp()`. The settings model updates the screen immediately
+  and then persists each change.
+- `prefs.setString('token', ...)` stores readable data in preferences. The legacy
+  Android backend uses an XML preferences file, and Apple uses an NSUserDefaults
+  plist. Android's default `SharedPreferencesAsync` backend uses DataStore.
+  Access can depend on the OS and configuration, for example through a backup,
+  root, or a connected debugging host for a debuggable app.
+- On iOS, a Keychain entry may survive uninstall/reinstall. On Android, removing
+  the secure screen lock can invalidate auth-bound Keystore keys. This depends on
+  the key's options and is distinct from the plugin's default storage mode.
+  Sign out explicitly deletes this app's token.
+- The users repository writes the last successful GET to `Documents/users.json`.
+  An offline request can return that list with its source marked as cache.
+  A first offline request without a saved response displays Offline.
+
+## Level 5 · Platform permissions
+
+- On Android 11+, the first camera refusal can return `denied`. After the
+  second refusal, further requests return `permanentlyDenied` without a system
+  prompt. The app's dialog opens its own system settings page.
+- On iOS, one refusal is enough for `permanentlyDenied`. The additional Photos
+  access state is `limited`, meaning access to selected photos. A system
+  restriction is represented by `restricted`.
+- Photo selection may return null when canceled. The profile keeps the
+  existing photo and stores a selected photo in Documents as `avatar.jpg`.
+- User details launch `mailto:`, `tel:`, and `https:` URLs. Each launcher result
+  is checked and a missing handler shows a message.
