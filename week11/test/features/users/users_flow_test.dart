@@ -48,7 +48,7 @@ void main() {
           ),
           ChangeNotifierProvider(
             create: (_) {
-              final model = UsersModel(UserRepository(api, cache: null));
+              final model = UsersModel(HttpUserRepository(api, cache: null));
               unawaited(model.load());
               return model;
             },

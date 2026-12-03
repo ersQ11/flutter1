@@ -11,6 +11,7 @@ import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
 import 'app.dart';
 import 'features/settings/settings_model.dart';
+// import 'features/users/demo/fake_user_repository.dart';
 import 'features/users/user_repository.dart';
 import 'features/users/users_cache.dart';
 import 'features/users/users_model.dart';
@@ -55,11 +56,12 @@ Future<void> main() async {
 
 Widget _buildUsers(BuildContext context) => ChangeNotifierProvider(
   create: (context) {
-    final repository = UserRepository(
+    // final UserRepository repo = FakeUserRepository();
+    final UserRepository repo = HttpUserRepository(
       context.read<ApiClient>(),
       cache: kIsWeb ? null : UsersCache(),
     );
-    final model = UsersModel(repository);
+    final model = UsersModel(repo);
     unawaited(model.load());
     return model;
   },
