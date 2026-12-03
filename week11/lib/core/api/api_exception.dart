@@ -1,3 +1,4 @@
+part 'not_found_exception.dart';
 part 'server_exception.dart';
 part 'no_connection_exception.dart';
 sealed class ApiException implements Exception {
@@ -5,10 +6,6 @@ sealed class ApiException implements Exception {
 }
 
 
-
-class NotFoundException extends ApiException {
-  const NotFoundException();
-}
 
 class UnauthorizedException extends ApiException {
   const UnauthorizedException();
