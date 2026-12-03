@@ -25,3 +25,11 @@ const userOneJson = '''
 
 Map<String, dynamic> userOne() =>
     jsonDecode(userOneJson) as Map<String, dynamic>;
+
+Map<String, dynamic> userOneWithNumericLatitude() {
+  final user = userOne();
+  final address = user['address'] as Map<String, dynamic>;
+  final point = address['geo'] as Map<String, dynamic>;
+  point['lat'] = -37.3159;
+  return user;
+}

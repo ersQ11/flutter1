@@ -20,4 +20,11 @@ void main() {
       expect(() => User.fromJson(json), throwsA(isA<TypeError>()));
     });
   });
+  test('Geo.fromJson rejects a numeric latitude', () {
+    final user = userOneWithNumericLatitude();
+    final address = user['address'] as Map<String, dynamic>;
+    final geo = address['geo'] as Map<String, dynamic>;
+
+    expect(() => Geo.fromJson(geo), throwsA(isA<TypeError>()));
+  });
 }

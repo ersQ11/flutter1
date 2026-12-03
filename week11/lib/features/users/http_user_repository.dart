@@ -68,7 +68,14 @@ class HttpUserRepository implements UserRepository {
     );
   }
 
-  User _parseUser(Object? json) => User.fromJson(json as Map<String, dynamic>);
+  User _parseUser(Object? json) {
+    final user = json as Map<String, dynamic>;
+    if (user case {'address': {'geo': {'lat': final latitude}}}
+        when latitude is! String) {
+      throw const BadResponseException('users: lat is not a String');
+    }
+    return User.fromJson(user);
+  }
 
   Future<T> _read<T>(
     String path,

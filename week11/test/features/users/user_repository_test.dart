@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:week11/core/api/api_exception.dart';
 import 'package:week11/features/users/user_repository.dart';
 
 import '../../fakes/signed_out_store.dart';
+import '../../fixtures/users_json.dart';
 
 HttpUserRepository repositoryWith(MockClientHandler handler) {
   final api = ApiClient(MockClient(handler), const SignedOutStore());
@@ -45,5 +47,20 @@ void main() {
         throwsA(isA<NoConnectionException>()),
       );
     });
+  });
+  test('maps numeric latitude to a specific BadResponseException', () async {
+    final body = jsonEncode([userOneWithNumericLatitude()]);
+    final repo = repositoryWith((_) async => http.Response(body, 200));
+
+    await expectLater(
+      repo.getAll(),
+      throwsA(
+        isA<BadResponseException>().having(
+          (error) => error.detail,
+          'detail',
+          'users: lat is not a String',
+        ),
+      ),
+    );
   });
 }
