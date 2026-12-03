@@ -126,3 +126,84 @@ both constrain it to 0.3.x. Upgrading it requires upstream compatibility.
   existing photo and stores a selected photo in Documents as `avatar.jpg`.
 - User details launch `mailto:`, `tel:`, and `https:` URLs. Each launcher result
   is checked and a missing handler shows a message.
+
+# Practice 13 · Where Things Go
+
+## Baseline and file moves
+
+The Practice 12 commit already grouped users, auth, settings and profile by
+feature. The 15 move commits give the existing classes and tests their own files
+inside that structure. The starting analyzer run passed. The inherited flow test
+failed because the widget test host had no async shared-preferences backend.
+The flow test now uses the screen's default unfiltered state and still verifies
+Retry, single POST and navigation to the saved user.
+
+Adding a direct HTTP import to the screen made `tool/check_layers.sh` print
+`lib/features/users/users_screen.dart` and exit 1. The import was removed.
+
+## Dependency seam and offline demo
+
+The first line I cannot write when the model constructs its own repository is
+the arrange step, `UsersModel(FakeUserRepository(fail: true))`, because the
+constructor offers no seam for the test.
+
+`main.dart` chooses the repository. The normal run uses `HttpUserRepository`
+with the Practice 12 cache on supported platforms. The commented fake
+composition was checked with the analyzer, and a headless widget run rendered
+Leanne Graham and Ervin Howell with the same fake and no HTTP client.
+
+## Widgets and deliberate failures
+
+Extracted widgets can be const and rebuild as separate elements.
+They appear by name in DevTools and can be pumped in isolation.
+
+The headless run enabled Flutter's widget rebuild diagnostics and showed
+`UsersHeader`, `UsersList` and `UserTile` by name. The city filter stays in
+Settings, where it was in Practice 12. The longest `build()` is 57 lines.
+
+Removing the error assignment made `NoConnection sets error` fail with an
+expected `NoConnectionException` and actual `null`. Renaming Retry to
+Try again made the screen test expect exactly one candidate and find zero.
+Both changes were reverted.
+
+## Numeric latitude crash
+
+The planted fake passed user 1 (Leanne Graham) through the real JSON parser with
+`address.geo.lat` set to the numeric value `-37.3159`.
+
+1. Message — `double` could not be cast to `String`.
+2. First application frame — #0, `Geo.fromJson` in `geo.dart:9:37`.
+3. Path — `UsersModel.load` awaited the fake after an asynchronous suspension.
+   The fake called `User.fromJson`, then `Address.fromJson`, then `Geo.fromJson`.
+
+The Flutter test host reported this trace. Local paths are shown relative to
+the project.
+
+```text
+The following _TypeError was thrown running a test:
+type 'double' is not a subtype of type 'String' in type cast
+
+When the exception was thrown, this was the stack:
+#0      new Geo.fromJson (package:week11/features/users/geo.dart:9:37)
+#1      new Address.fromJson (package:week11/features/users/address.dart:24:16)
+#2      new User.fromJson (package:week11/features/users/user.dart:39:24)
+#3      _MalformedFake.getAll (file:test/planted_lat_trace_test.dart:19:26)
+<asynchronous suspension>
+#4      UsersModel.load (package:week11/features/users/users_model.dart:26:22)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:test/planted_lat_trace_test.dart:30:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+```
+
+Frame #0 is the right place to enforce the DTO's string contract. The HTTP
+repository is the right place to translate an invalid server payload for the
+model. The JSON regression keeps the strict cast, and the HTTP regression
+expects `BadResponseException('users: lat is not a String')`. The latter test
+failed on the previous generic detail and passed once the repository returned
+the precise detail. The screen uses its generic response-error text.
