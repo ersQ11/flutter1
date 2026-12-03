@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/api/api_client.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
-import 'features/auth/login_screen.dart';
+import 'app.dart';
 import 'features/settings/settings_model.dart';
 import 'features/users/user_repository.dart';
 import 'features/users/users_cache.dart';
@@ -48,50 +48,20 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider(create: (_) => AuthModel(store, token: token)),
       ],
-      child: const MyApp(),
+      child: const MyApp(buildSignedIn: _buildUsers),
     ),
   );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Users API',
-    theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-    ),
-    darkTheme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: Colors.deepPurple,
-        brightness: Brightness.dark,
-      ),
-    ),
-    themeMode: context.watch<SettingsModel>().dark
-        ? ThemeMode.dark
-        : ThemeMode.light,
-    home: const _AuthGate(),
-  );
-}
-
-class _AuthGate extends StatelessWidget {
-  const _AuthGate();
-
-  @override
-  Widget build(BuildContext context) {
-    if (!context.watch<AuthModel>().signedIn) return const LoginScreen();
-    return ChangeNotifierProvider(
-      create: (context) {
-        final repository = UserRepository(
-          context.read<ApiClient>(),
-          cache: kIsWeb ? null : UsersCache(),
-        );
-        final model = UsersModel(repository);
-        unawaited(model.load());
-        return model;
-      },
-      child: const UsersScreen(),
+Widget _buildUsers(BuildContext context) => ChangeNotifierProvider(
+  create: (context) {
+    final repository = UserRepository(
+      context.read<ApiClient>(),
+      cache: kIsWeb ? null : UsersCache(),
     );
-  }
-}
+    final model = UsersModel(repository);
+    unawaited(model.load());
+    return model;
+  },
+  child: const UsersScreen(),
+);
