@@ -53,7 +53,7 @@ class FakeUserRepository implements UserRepository {
   @override
   Future<UsersResult> getAll() async {
     await _respond();
-    return (items: [..._users, ..._created], fromCache: false);
+    return (items: List<User>.of(_users), fromCache: false);
   }
 
   @override

@@ -59,12 +59,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Offline'), findsOneWidget);
+    expect(find.text('No connection'), findsOneWidget);
 
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(gets, 2);
-    expect(find.text('Offline'), findsNothing);
+    expect(find.text('No connection'), findsNothing);
 
     await tester.tap(find.byTooltip('New user'));
     await tester.pumpAndSettle();

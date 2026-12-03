@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../auth/auth_model.dart';
 import '../profile/profile_screen.dart';
+import '../users/widgets/city_filter_row.dart';
 import 'settings_model.dart';
 
 part 'settings_screen_state.dart';

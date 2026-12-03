@@ -43,19 +43,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             value: settings.dark,
             onChanged: (value) => _saveSetting(settings.setDark(value)),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: DropdownButtonFormField<String>(
-              initialValue: settings.city ?? '',
-              decoration: const InputDecoration(labelText: 'City filter'),
-              items: [
-                const DropdownMenuItem(value: '', child: Text('All cities')),
-                for (final city in cities)
-                  DropdownMenuItem(value: city, child: Text(city)),
-              ],
-              onChanged: (value) =>
-                  _saveSetting(settings.setCity(value == '' ? null : value)),
-            ),
+          CityFilterRow(
+            cities: cities,
+            selectedCity: settings.city,
+            onChanged: (value) => _saveSetting(settings.setCity(value)),
           ),
           ListTile(
             leading: const Icon(Icons.account_circle_outlined),
