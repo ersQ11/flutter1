@@ -1,10 +1,8 @@
+part 'no_connection_exception.dart';
 sealed class ApiException implements Exception {
   const ApiException();
 }
 
-class NoConnectionException extends ApiException {
-  const NoConnectionException();
-}
 
 class ServerException extends ApiException {
   const ServerException(this.status);
