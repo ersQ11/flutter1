@@ -8,11 +8,12 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:week11/core/api/api_client.dart';
-import 'package:week11/core/storage/secure_store.dart';
 import 'package:week11/features/settings/settings_model.dart';
 import 'package:week11/features/users/user_repository.dart';
 import 'package:week11/features/users/users_model.dart';
 import 'package:week11/features/users/users_screen.dart';
+
+import '../../fakes/signed_out_store.dart';
 
 void main() {
   testWidgets('Retry recovers and Save sends a single POST', (tester) async {
@@ -32,7 +33,7 @@ void main() {
         if (++gets == 1) throw http.ClientException('Offline');
         return http.Response('[]', 200);
       }),
-      const _SignedOutStore(),
+      const SignedOutStore(),
     );
     addTearDown(api.close);
 
@@ -88,11 +89,4 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ID: 11'), findsOneWidget);
   });
-}
-
-class _SignedOutStore extends SecureStore {
-  const _SignedOutStore();
-
-  @override
-  Future<String?> readToken() async => null;
 }
