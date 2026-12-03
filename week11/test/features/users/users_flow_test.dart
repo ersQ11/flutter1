@@ -6,9 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:week11/core/api/api_client.dart';
-import 'package:week11/features/settings/settings_model.dart';
 import 'package:week11/features/users/user_repository.dart';
 import 'package:week11/features/users/users_model.dart';
 import 'package:week11/features/users/users_screen.dart';
@@ -38,23 +36,12 @@ void main() {
     addTearDown(api.close);
 
     await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(
-            create: (_) => SettingsModel(
-              SharedPreferencesAsync(),
-              dark: false,
-              city: null,
-            ),
-          ),
-          ChangeNotifierProvider(
-            create: (_) {
-              final model = UsersModel(HttpUserRepository(api, cache: null));
-              unawaited(model.load());
-              return model;
-            },
-          ),
-        ],
+      ChangeNotifierProvider(
+        create: (_) {
+          final model = UsersModel(HttpUserRepository(api, cache: null));
+          unawaited(model.load());
+          return model;
+        },
         child: const MaterialApp(home: UsersScreen()),
       ),
     );

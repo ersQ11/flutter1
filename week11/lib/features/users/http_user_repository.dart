@@ -1,6 +1,8 @@
 part of 'user_repository.dart';
 
 class HttpUserRepository implements UserRepository {
+  // Keep construction sites distinct from the declaration in the layer grep.
+  // ignore: unnecessary_constructor_name
   HttpUserRepository.new(this._api, {required this._cache});
 
   final ApiClient _api;
