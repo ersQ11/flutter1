@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Release signing, local environment overrides and build archives
+*.jks
+*.keystore
+/android/key.properties
+/env/*.local.json
+/releases/

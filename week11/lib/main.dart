@@ -6,12 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'app.dart';
 import 'core/api/api_client.dart';
+import 'core/env.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
-import 'app.dart';
 import 'features/settings/settings_model.dart';
-// import 'features/users/demo/fake_user_repository.dart';
+import 'features/users/demo/fake_user_repository.dart';
 import 'features/users/user_repository.dart';
 import 'features/users/users_cache.dart';
 import 'features/users/users_model.dart';
@@ -23,6 +24,9 @@ Future<void> main() async {
   final prefs = SharedPreferencesAsync();
   final dark = await prefs.getBool(SettingsModel.darkKey) ?? false;
   final savedCity = await prefs.getString(SettingsModel.cityKey) ?? '';
+  final hostOverride = kDebugMode
+      ? await prefs.getString(SettingsModel.hostKey)
+      : null;
   const store = SecureStore();
   String? token;
   try {
@@ -36,15 +40,12 @@ Future<void> main() async {
       providers: [
         Provider<SharedPreferencesAsync>.value(value: prefs),
         Provider<SecureStore>.value(value: store),
-        Provider<ApiClient>(
-          create: (_) => ApiClient.production(store),
-          dispose: (_, api) => api.close(),
-        ),
         ChangeNotifierProvider(
           create: (_) => SettingsModel(
             prefs,
             dark: dark,
             city: savedCity.isEmpty ? null : savedCity,
+            hostOverride: hostOverride,
           ),
         ),
         ChangeNotifierProvider(create: (_) => AuthModel(store, token: token)),
@@ -54,16 +55,33 @@ Future<void> main() async {
   );
 }
 
-Widget _buildUsers(BuildContext context) => ChangeNotifierProvider(
-  create: (context) {
-    // final UserRepository repo = FakeUserRepository();
-    final UserRepository repo = HttpUserRepository(
-      context.read<ApiClient>(),
-      cache: kIsWeb ? null : UsersCache(),
-    );
-    final model = UsersModel(repo);
-    unawaited(model.load());
-    return model;
-  },
-  child: const UsersScreen(),
-);
+Widget _buildUsers(BuildContext context) {
+  final host = kDebugMode && !Env.useFakes
+      ? context.select((SettingsModel settings) => settings.hostOverride) ??
+            Env.host
+      : Env.host;
+  return MultiProvider(
+    key: ValueKey(host),
+    providers: [
+      Provider<ApiClient>(
+        create: (context) =>
+            ApiClient.production(context.read<SecureStore>(), host: host),
+        dispose: (_, api) => api.close(),
+      ),
+      ChangeNotifierProvider(
+        create: (context) {
+          final UserRepository repo = Env.useFakes
+              ? FakeUserRepository()
+              : HttpUserRepository(
+                  context.read<ApiClient>(),
+                  cache: kIsWeb ? null : UsersCache(host: host),
+                );
+          final model = UsersModel(repo);
+          unawaited(model.load());
+          return model;
+        },
+      ),
+    ],
+    child: const UsersScreen(),
+  );
+}

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:week11/features/users/user.dart';
+import 'package:users_app/features/users/user.dart';
 
 import '../../fixtures/users_json.dart';
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:week11/features/users/users_model.dart';
-import 'package:week11/features/users/users_screen.dart';
+import 'package:users_app/features/users/users_model.dart';
+import 'package:users_app/features/users/users_screen.dart';
 
 import '../../fakes/fake_user_repository.dart';
 

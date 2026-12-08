@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:week11/core/api/api_client.dart';
-import 'package:week11/core/api/api_exception.dart';
-import 'package:week11/core/storage/secure_store.dart';
+import 'package:users_app/core/api/api_client.dart';
+import 'package:users_app/core/api/api_exception.dart';
+import 'package:users_app/core/storage/secure_store.dart';
 
 void main() {
   testWidgets(

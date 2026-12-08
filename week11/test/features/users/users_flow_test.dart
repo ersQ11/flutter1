@@ -6,10 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
-import 'package:week11/core/api/api_client.dart';
-import 'package:week11/features/users/user_repository.dart';
-import 'package:week11/features/users/users_model.dart';
-import 'package:week11/features/users/users_screen.dart';
+import 'package:users_app/core/api/api_client.dart';
+import 'package:users_app/features/users/user_repository.dart';
+import 'package:users_app/features/users/users_model.dart';
+import 'package:users_app/features/users/users_screen.dart';
 
 import '../../fakes/signed_out_store.dart';
 

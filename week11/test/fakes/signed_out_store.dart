@@ -1,4 +1,4 @@
-import 'package:week11/core/storage/secure_store.dart';
+import 'package:users_app/core/storage/secure_store.dart';
 
 class SignedOutStore extends SecureStore {
   const SignedOutStore();

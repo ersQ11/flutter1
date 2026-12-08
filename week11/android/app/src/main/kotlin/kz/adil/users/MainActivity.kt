@@ -1,4 +1,4 @@
-package com.example.week11
+package kz.adil.users
 
 import io.flutter.embedding.android.FlutterActivity
 

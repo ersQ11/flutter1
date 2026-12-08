@@ -7,18 +7,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
+import '../env.dart';
 import '../storage/secure_store.dart';
 import 'api_exception.dart';
 
 class ApiClient {
-  ApiClient(
-    this._client,
-    this._store, {
-    this.host = 'jsonplaceholder.typicode.com',
-  });
+  ApiClient(this._client, this._store, {this.host = Env.host});
 
-  factory ApiClient.production(SecureStore store) =>
-      ApiClient(http.Client(), store);
+  factory ApiClient.production(SecureStore store, {required String host}) =>
+      ApiClient(http.Client(), store, host: host);
 
   final http.Client _client;
   final SecureStore _store;

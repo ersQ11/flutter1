@@ -1,1 +1,1 @@
-export 'package:week11/features/users/demo/fake_user_repository.dart';
+export 'package:users_app/features/users/demo/fake_user_repository.dart';

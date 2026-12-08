@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:week11/core/api/api_client.dart';
-import 'package:week11/core/api/api_exception.dart';
-import 'package:week11/features/users/user_repository.dart';
+import 'package:users_app/core/api/api_client.dart';
+import 'package:users_app/core/api/api_exception.dart';
+import 'package:users_app/features/users/user_repository.dart';
 
 import '../../fakes/signed_out_store.dart';
 import '../../fixtures/users_json.dart';

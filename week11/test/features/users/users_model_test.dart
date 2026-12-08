@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:week11/core/api/api_exception.dart';
-import 'package:week11/features/users/users_model.dart';
+import 'package:users_app/core/api/api_exception.dart';
+import 'package:users_app/features/users/users_model.dart';
 
 import '../../fakes/fake_user_repository.dart';
 

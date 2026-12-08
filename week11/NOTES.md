@@ -207,3 +207,98 @@ model. The JSON regression keeps the strict cast, and the HTTP regression
 expects `BadResponseException('users: lat is not a String')`. The latter test
 failed on the previous generic detail and passed once the repository returned
 the precise detail. The screen uses its generic response-error text.
+
+# Practice 14 · Ship It
+
+## Identity and build number
+
+`1.0.0+1` is the starting version. The release is `1.0.1+2`. People see
+`1.0.1` as the version name. Android and the store use `2` as the version
+code to order updates. Every store upload needs a higher version code.
+Both numbers come from `pubspec.yaml`. Gradle uses Flutter's minSdk, targetSdk,
+versionCode and versionName. The split APKs use the pubspec version code so
+About shows the same number in the bundle and ARM64 APK.
+
+A native rebuild and reinstall are required for a changed Android version
+because package metadata is written into the installed APK. A Dart hot restart
+alone keeps the installed version. The hard-coded versionCode experiment
+should be done in a scratch copy and verified on two separate installs.
+
+## Signing
+
+The local upload certificate uses the alias `upload`, RSA 2048, and a
+10,000-day validity period. The keystore is outside the repository for this
+session. The off-device backup location is pending. The release configuration
+uses `android/key.properties`, which is excluded along with `*.jks`,
+`*.keystore`, `env/*.local.json` and `releases/`. The history check
+found no signing key or properties file.
+
+On a machine without the key, generate it once outside the repo and keep both
+the keystore and the password in durable private storage.
+
+```sh
+keytool -genkeypair -v -keystore ~/upload-keystore.jks -storetype JKS \
+  -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+A holder of the private signing key could sign a fake update with
+`kz.adil.users` for sideloaded installs. With Play App Signing, Google
+verifies uploads with the upload certificate and signs delivered builds
+with a separate app-signing key. A leaked upload key can be reset in Play
+Console.
+
+If signing material ever appears in Git, rotate the exposed key first.
+For an agreed rewrite in a fresh clone, the two commands are:
+
+```sh
+git filter-repo --invert-paths --path path/to/upload-keystore.jks \
+  --path week11/android/key.properties
+git push --force --all origin && git push --force --tags origin
+```
+
+Restore the verified origin if `git filter-repo` removed it. Coordinate the
+rewrite so collaborators reclone. The previous key should be treated as
+exposed even after Git history is rewritten.
+
+## Environments and diagnostics
+
+`String.fromEnvironment` and `bool.fromEnvironment` read constants at
+compilation. Shared preferences handle runtime changes. The debug override
+recreates the users repository with the chosen HTTPS host. Each alternate
+host has its own cache. The default host retains the Practice 12 cache.
+Release and profile builds skip loading the override, and the Settings
+control is guarded by `kDebugMode`.
+
+Release without the prod file would report `local` and use the public default
+host for this project. The staging invalid host gives a separate offline error
+test. Removing `INTERNET` is a separate negative experiment to conduct on a
+temporary release build and restore before any release is shared.
+
+## Verification and symbols
+
+- `flutter analyze --no-pub` reported no issues. Dart reported 49 files with
+  zero formatting changes. `tool/check_layers.sh` exited successfully with
+  empty output.
+- `flutter test --no-pub` could not start its local runner in the workspace.
+  The socket bind failed at `127.0.0.1` before any test ran.
+- The launcher icon and native splash generators ran successfully.
+- The direct split APK command did not reach compilation in the workspace.
+  Gradle could not open its file-lock coordination socket. Android Studio
+  successfully built the three split production APKs with the same flags.
+- Android package metadata reports `kz.adil.users`, versionName `1.0.1`,
+  versionCode `2`, minSdk 24, targetSdk 36 and the INTERNET permission.
+- `apksigner verify --verbose` verified one signer and a valid APK Signature
+  Scheme v2 signature on the ARM64 APK. The upload key uses RSA 2048.
+  `keytool -printcert -jarfile` reported `Not a signed jar file` because the
+  APK has a v2 signature with no JAR/v1 signature.
+- The release ARM64 APK and all three symbol files are archived under
+  `releases/1.0.1+2/`.
+
+Without the symbols, a Dart AOT crash trace may only contain program
+addresses and obfuscated function names. Use the exact same build and ABI
+when restoring file names and frames.
+
+```sh
+flutter symbolize -i crash.txt \
+  -d 'releases/1.0.1+2/symbols/app.android-arm64.symbols'
+```
