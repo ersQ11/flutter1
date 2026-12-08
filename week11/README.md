@@ -108,5 +108,6 @@ upload.
   displayed an explanation and stayed open. The list reflowed in landscape.
 - [x] Captured About as `screenshot_about_release.png` after confirming
   `1.0.1 (2)`, `release`, `prod`, and `jsonplaceholder.typicode.com`.
-- [ ] Publish in `ersQ11/flutter1` and capture the page with the attached APK
-  as `screenshot_release_page.png`.
+- [x] Published the signed ARM64 APK in [GitHub Release v1.0.1](https://github.com/ersQ11/flutter1/releases/tag/v1.0.1).
+  The public APK uses the `Users Release` certificate and matches the tested
+  APK payload. See `screenshot_release_page.png`.
