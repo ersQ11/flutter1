@@ -83,7 +83,7 @@ upload.
 
 ### Code and config
 
-- [ ] Flutter analysis is clean, Dart formatting is clean and Flutter tests pass — analysis, formatting and the layer check pass locally. The test runner could not bind its loopback socket.
+- [x] Static analysis, formatting, tests and the layer check pass — `dart analyze`, `dart format`, and 12 Flutter tests from the `test` directory in Android Studio.
 - [x] No `print()` calls and logging is debug-only — `api_client.dart`.
 - [x] Secrets are absent from the code and Git history. Secret-bearing env files are ignored — `git check-ignore`, `git log`. The tracked env files contain public settings.
 - [x] Permissions match app features and iOS usage strings are supplied — `AndroidManifest.xml`, `Info.plist`.
