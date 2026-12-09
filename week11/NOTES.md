@@ -302,3 +302,63 @@ when restoring file names and frames.
 flutter symbolize -i crash.txt \
   -d 'releases/1.0.1+2/symbols/app.android-arm64.symbols'
 ```
+
+# Practice 15 · Interview Day
+
+## Profile and repository
+
+Signed-out review on December 9 in a separate browser session. A visitor sees
+the name, existing avatar, KBTU bio, public Users project and GitStudy pins.
+The repository description identifies the app and the ARM64 APK is in
+[Users 1.0.1+2](https://github.com/ersQ11/flutter1/releases/tag/v1.0.1).
+The public graph showed activity on several days, including in October and
+November. Git history on the course branch also records work in batches.
+A reviewer would see work across the semester, with more day-to-day detail in
+the branch log. The exact 90-second student review and the classmate comparison
+remain open. A classmate's profile URL was not provided.
+
+Evidence: [list](docs/list.png) and [offline](docs/offline.png) are screenshots
+rendered by Flutter from the actual Users screen. The demo repository supplied
+two users for the first image and a simulated connection exception for the
+second. The SHA audit of added filenames in local Git history found no
+`key.properties`, `.jks`, `.keystore` or tracked `build/` paths.
+
+## CV
+
+[One-page CV (private PDF)](https://chatgpt.com/library?file_id=libfile_95cdd944bafc81918eb641fce7412b50&account_id=personal).
+Authorized readers may need the PDF sent to them separately. LinkedIn was not
+provided. The project claims are backed by [main.dart](lib/main.dart),
+[user.dart](lib/features/users/user.dart), [users_cache.dart](lib/features/users/users_cache.dart),
+[secure_store.dart](lib/core/storage/secure_store.dart), [test/](test/) and the release.
+
+The hiring reviewer and the non-hiring reviewer have yet to answer
+“What would you ask me first?” No feedback has been recorded.
+
+## Interview and story practice
+
+[INTERVIEW.md](INTERVIEW.md) contains the 20 answer drafts and three stories.
+Only questions 10 and 14 were available verbatim in the task description.
+The Lecture 15 slide check, ten timed rounds per person, five recorded answers
+with two playback observations, and the group telling remain open.
+Add stars after measuring spoken answers. The corridor questions are 10 and 14.
+
+## Live-coding warm-ups
+
+The three runnable examples came from empty Flutter scaffolds and were built for
+web. First successful web compilations took 11.4 s, 8.5 s and 10.0 s respectively.
+These are compiler timings. The Dart email and name rules also passed five
+direct checks. The original 12-test project count comes from the Practice 14
+run. The current environment prevented the Flutter test runner from opening
+its loopback socket, so the previous suite and the new `flutter test` case
+have no fresh runner result here.
+
+| Warm-up | Working example | At minute 18, I would say |
+|---|---|---|
+| 1 | Shared count, two screens, and buttons on both | “I would verify that incrementing on the second screen also updates the first after Back.” |
+| 2 | Injected fake, loading, failure and Retry, empty, and data | “I would exercise fail, retry, and empty, then check that an older request cannot overwrite a newer one.” |
+| 3 | Two validators, controller disposal, and a plain validation test | “I would exercise a bad email first, then submit with valid input and verify the confirmation.” |
+
+The table records implemented examples. Individual twenty-minute live
+attempts and stalling points still need to be recorded. Repeat warm-up 2
+two days after the timed first attempt, without opening the example, and
+record both elapsed times and the difference.

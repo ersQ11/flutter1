@@ -1,37 +1,55 @@
-# Users · Practice 14
+# Users — a Flutter REST client
 
-Users is a Flutter directory app with local sign-in, profile photos, city
-filtering, and a cache for offline reads. Run the commands below from `week11`.
+Users is a mobile directory for browsing contacts from JSONPlaceholder, with
+an offline cache so the last loaded list stays available without a connection.
 
-## Run and build
+| Demo list | Offline with a clean cache |
+|---|---|
+| ![Two users in demo mode](docs/list.png) | ![No connection message and Retry button](docs/offline.png) |
+
+## Run it
+
+Run these commands from `week11`.
 
 ```sh
 flutter pub get
-flutter run
 flutter run --dart-define=USE_FAKES=true
-flutter run --dart-define-from-file=env/local.json
-flutter build apk --release --dart-define-from-file=env/prod.json
+flutter run --dart-define-from-file=env/prod.json
 ```
 
-The sign-in screen accepts a valid email format and any password of at least
-eight characters. The fakes build has two bundled users and works in airplane
-mode. It uses no network calls to load users.
+Demo mode works offline. Sign in using an email in valid format and any
+password of at least eight characters. For the signed ARM64 APK, open
+[Users 1.0.1+2](https://github.com/ersQ11/flutter1/releases/tag/v1.0.1)
+and choose `app-arm64-v8a-release.apk`.
 
-To exercise the offline error instead of the cached list, start a clean
-staging build with an intentionally unreachable HTTPS host.
+## Architecture
 
-```sh
-flutter run --dart-define=ENV=staging --dart-define=API_HOST=example.invalid
-```
+- [features/](lib/features/) groups screens, ChangeNotifiers and repositories by feature.
+- [core/api/](lib/core/api/) handles HTTPS requests, a 10-second timeout and sealed API exceptions.
+- [user_repository.dart](lib/features/users/user_repository.dart) defines the contract used by the HTTP repository and the offline demo fake.
+- [core/storage/](lib/core/storage/) handles secure demo session storage, while settings use preferences and the users list uses a file cache.
+- [test/](test/) contains 12 tests for JSON models, repository errors, model state and widget flows.
 
-About is in Settings. It shows the build version and number, mode, environment
-and build host. In a debug build, **Developer: API host** accepts a hostname or
-hostname and port for HTTPS. Save an empty field to restore the build host.
+## Team
 
-The public host settings are in `env/local.json` and `env/prod.json`. Local
-overrides can go in an ignored file such as `env/development.local.json`.
+| Area | Owner | Reviewer |
+|---|---|---|
+| Flutter client, tests and Android release | @ersQ11 | Individual submission |
 
-## Generate branding assets
+## Decisions
+
+1. Introduce a typed API boundary for HTTP, JSON and errors.
+2. Keep preferences, the demo session and cached users in storage suited to each.
+3. Inject repositories and clients so demo mode and tests use controlled data.
+4. Ship a signed Android APK and document the release checks.
+
+## Practice 15
+
+[Interview questions and stories](INTERVIEW.md) · [Warm-ups](warmups/) · [Practice notes](NOTES.md#practice-15--interview-day)
+
+## Android release and prior setup
+
+### Generate branding assets
 
 ```sh
 dart run flutter_launcher_icons
@@ -41,7 +59,7 @@ dart run flutter_native_splash:create
 The source art is in `assets/branding/`. The generated Android and iOS
 resources are included in the project.
 
-## Build and package the Android release
+### Build and package the Android release
 
 Create the keystore outside this repository before building and copy it to an
 off-device backup. Create `android/key.properties` locally with
@@ -72,16 +90,16 @@ Keep the symbols with the specific binary in the private release archive.
 The output `build/app/outputs/bundle/release/app-release.aab` is for store
 upload.
 
-## Pre-release checklist
+### Pre-release checklist
 
-### Identity and version
+#### Identity and version
 
 - [x] applicationId and bundle ID are final and reverse-domain — `kz.adil.users`.
 - [x] Version name updated as needed and build number always increased — `pubspec.yaml`.
 - [x] App name and icon are original — `Users`, `assets/branding/icon.png`.
 - [x] Android 12+ splash is configured — `values-v31/styles.xml`.
 
-### Code and config
+#### Code and config
 
 - [x] Static analysis, formatting, tests and the layer check pass — `dart analyze`, `dart format`, and 12 Flutter tests from the `test` directory in Android Studio.
 - [x] No `print()` calls and logging is debug-only — `api_client.dart`.
@@ -89,7 +107,7 @@ upload.
 - [x] Permissions match app features and iOS usage strings are supplied — `AndroidManifest.xml`, `Info.plist`.
 - [x] API uses HTTPS and sets a timeout on every request — `http_user_repository.dart`, `api_client.dart`.
 
-### Build and test
+#### Build and test
 
 - [x] Release build uses production `--dart-define` — `env/prod.json`.
 - [x] Release uses obfuscation and split debug info, with symbols archived beside the APK — `releases/1.0.1+2/`.
@@ -97,7 +115,7 @@ upload.
 - [x] First launch, offline launch, denied permission and rotation verified on the release — Pixel 7 API 35 emulator.
 - [x] About shows the correct version and host in the release — `screenshot_about_release.png` (emulator).
 
-## Emulator and submission evidence
+### Emulator and submission evidence
 
 - [x] Installed the ARM64 APK from Files on Pixel 7 API 35. Verified the
   launcher icon, cold-start splash, sign-in and online user list.
