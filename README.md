@@ -30,7 +30,7 @@ flutter run --dart-define-from-file=env/prod.json
 
 | Area | Owner | Reviewer |
 |---|---|---|
-| Flutter client, tests and Android release | @ersQ11 | Individual submission |
+| Flutter client, tests and Android release | Adil | Individual submission |
 
 ## Practice 15
 
