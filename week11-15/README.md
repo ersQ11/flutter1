@@ -9,7 +9,7 @@ an offline cache so the last loaded list stays available without a connection.
 
 ## Run it
 
-Run these commands from `week11`.
+Run these commands from `week11-15`.
 
 ```sh
 flutter pub get

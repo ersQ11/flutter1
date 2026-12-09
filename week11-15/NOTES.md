@@ -252,7 +252,8 @@ For an agreed rewrite in a fresh clone, the two commands are:
 
 ```sh
 git filter-repo --invert-paths --path path/to/upload-keystore.jks \
-  --path week11/android/key.properties
+  --path week11/android/key.properties \
+  --path week11-15/android/key.properties
 git push --force --all origin && git push --force --tags origin
 ```
 
